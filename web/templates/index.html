@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>月亮花选择 v0.5.1 — A股黄金选股</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+<div class="app-header">
+  <h1>🌙 月亮花选择 <span class="version">v0.5.1</span></h1>
+  <p class="subtitle">A股价值选股 + 动态止盈 + 单股复盘 + 追踪关注</p>
+</div>
+
+<nav class="tab-nav" id="tabNav">
+  <button class="tab-btn active" data-tab="screen">📊 选股</button>
+  <button class="tab-btn" data-tab="profit">💰 止盈</button>
+  <button class="tab-btn" data-tab="review">🔍 复盘</button>
+  <button class="tab-btn" data-tab="tracker">📋 追踪</button>
+  <button class="tab-btn" data-tab="backtest">📈 回测</button>
+  <button class="tab-btn" data-tab="params">⚙️ 参数</button>
+</nav>
+
+<!-- ============ 选股标签页 ============ -->
+<section class="tab-panel active" id="panel-screen">
+  <div class="toolbar">
+    <button class="btn btn-primary" id="btnScreenStart">🚀 开始扫描</button>
+    <button class="btn btn-outline" id="btnScreenExport" disabled>📥 导出 CSV</button>
+    <span class="status-text" id="screenStatus">就绪 — 点击开始扫描运行选股</span>
+  </div>
+  <div class="progress-bar"><div class="progress-fill" id="screenProgress" style="width:0%"></div></div>
+  <div class="split-pane">
+    <div class="pane-left">
+      <div class="log-panel" id="screenLog"><div class="log-placeholder">准备就绪</div></div>
+    </div>
+    <div class="pane-right">
+      <table class="data-table" id="screenTable">
+        <thead><tr><th>代码</th><th>名称</th><th>行业</th><th>PE</th><th>PB</th><th>ROE_TTM</th><th>扣非比</th><th>价格</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 止盈标签页 ============ -->
+<section class="tab-panel" id="panel-profit">
+  <div class="toolbar">
+    <button class="btn btn-primary" id="btnAddHolding">+ 添加持仓</button>
+    <button class="btn btn-outline" id="btnFetchPrices">📡 更新行情</button>
+    <button class="btn btn-accent" id="btnProfitCheck">⚠️ 止盈检查</button>
+    <span class="status-text" id="profitStatus">就绪</span>
+  </div>
+  <div class="progress-bar"><div class="progress-fill" id="profitProgress" style="width:0%"></div></div>
+  <div class="split-pane">
+    <div class="pane-left">
+      <h3>持仓列表</h3>
+      <table class="data-table" id="holdingsTable">
+        <thead><tr><th>代码</th><th>名称</th><th>持仓量</th><th>成本价</th><th>当前价</th><th>盈亏%</th><th>PE</th><th>操作</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <div class="pane-right">
+      <h3>止盈结果</h3>
+      <div class="log-panel" id="profitResult"><div class="log-placeholder">点击"止盈检查"开始</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 复盘标签页 ============ -->
+<section class="tab-panel" id="panel-review">
+  <div class="toolbar">
+    <input type="text" class="input" id="reviewSymbol" placeholder="输入6位股票代码" value="000001" maxlength="6">
+    <button class="btn btn-primary" id="btnReview">🔍 开始复盘</button>
+    <span class="status-text" id="reviewStatus">输入代码，点击开始复盘</span>
+  </div>
+  <div class="progress-bar"><div class="progress-fill" id="reviewProgress" style="width:0%"></div></div>
+  <div class="log-panel full-log" id="reviewResult"><div class="log-placeholder">复盘结果将显示在这里</div></div>
+</section>
+
+<!-- ============ 追踪标签页 ============ -->
+<section class="tab-panel" id="panel-tracker">
+  <div class="toolbar">
+    <button class="btn btn-primary" id="btnAddTrack">+ 添加关注</button>
+    <button class="btn btn-accent" id="btnTrackerCheck">🔔 检查告警</button>
+    <button class="btn btn-outline" id="btnRefreshTrack">🔄 刷新</button>
+    <span class="status-text" id="trackerStatus">就绪</span>
+  </div>
+  <div class="progress-bar"><div class="progress-fill" id="trackerProgress" style="width:0%"></div></div>
+  <div class="split-pane">
+    <div class="pane-left">
+      <h3>关注列表</h3>
+      <table class="data-table" id="watchlistTable">
+        <thead><tr><th>代码</th><th>名称</th><th>最新价</th><th>PE</th><th>52周高</th><th>52周低</th><th>关注日</th><th>操作</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <div class="pane-right">
+      <h3>告警</h3>
+      <div class="log-panel" id="trackerAlerts"><div class="log-placeholder">点击"检查告警"查看</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 回测标签页 ============ -->
+<section class="tab-panel" id="panel-backtest">
+  <div class="toolbar">
+    <label>起始年份: <input type="number" class="input input-sm" id="btStartYear" value="2020" min="2015"></label>
+    <label>结束年份: <input type="number" class="input input-sm" id="btEndYear" value="2024" min="2016"></label>
+    <label>Top N: <input type="number" class="input input-sm" id="btTopN" value="10" min="1" max="50"></label>
+    <button class="btn btn-primary" id="btnBacktest">📈 开始回测</button>
+    <span class="status-text" id="backtestStatus">就绪 — 设置年份后点击开始回测</span>
+  </div>
+  <div class="progress-bar"><div class="progress-fill" id="backtestProgress" style="width:0%"></div></div>
+  <div class="split-pane">
+    <div class="pane-left">
+      <div class="log-panel" id="backtestLog"><div class="log-placeholder">回测日志</div></div>
+    </div>
+    <div class="pane-right">
+      <div class="log-panel" id="backtestResult"><div class="log-placeholder">回测结果</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 参数标签页 ============ -->
+<section class="tab-panel" id="panel-params">
+  <div class="card">
+    <h3>选股阈值设置</h3>
+    <div class="form-grid">
+      <div class="form-group"><label>ROE 最低 (%)</label><input type="number" class="input" id="pRoeMin" value="15" step="0.5"></div>
+      <div class="form-group"><label>PE 折扣系数</label><input type="number" class="input" id="pPeDiscount" value="0.80" step="0.05"></div>
+      <div class="form-group"><label>PB 上限</label><input type="number" class="input" id="pPbMax" value="5" step="0.5"></div>
+      <div class="form-group"><label>扣非/净利润 最低</label><input type="number" class="input" id="pDeductedMin" value="0.70" step="0.05"></div>
+      <div class="form-group"><label>现金流/净利润 最低</label><input type="number" class="input" id="pCashFlowMin" value="0.80" step="0.05"></div>
+      <div class="form-group"><label>ROE 回溯年数</label><input type="number" class="input" id="pRoeYears" value="3" step="1"></div>
+      <div class="form-group"><label>输出上限 (0=不限)</label><input type="number" class="input" id="pOutputLimit" value="0" step="1"></div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-outline" id="btnResetParams">恢复默认</button>
+      <button class="btn btn-primary" id="btnApplyParams">应用参数</button>
+      <span class="status-text" id="paramsStatus">参数将用于选股和回测</span>
+    </div>
+  </div>
+  <div class="card" style="margin-top:16px">
+    <h3>预置方案</h3>
+    <div class="btn-row">
+      <button class="btn btn-sm preset-btn" data-preset="default">默认 (严格)</button>
+      <button class="btn btn-sm preset-btn" data-preset="loose">宽松</button>
+      <button class="btn btn-sm preset-btn" data-preset="very_loose">极度宽松</button>
+      <button class="btn btn-sm preset-btn" data-preset="deep_value">价值深度</button>
+    </div>
+  </div>
+</section>
+
+<!-- 持仓编辑弹窗 -->
+<div class="modal-overlay" id="modalHolding">
+  <div class="modal">
+    <h3 id="modalHoldingTitle">添加持仓</h3>
+    <div class="form-grid">
+      <div class="form-group"><label>股票代码</label><input type="text" class="input" id="mSymbol" placeholder="000001"></div>
+      <div class="form-group"><label>股票名称</label><input type="text" class="input" id="mName"></div>
+      <div class="form-group"><label>当前持仓(股)</label><input type="number" class="input" id="mQty" value="1000"></div>
+      <div class="form-group"><label>初始买入(股)</label><input type="number" class="input" id="mInitQty" value="1000"></div>
+      <div class="form-group"><label>成本价(元)</label><input type="number" class="input" id="mCost" value="10.00" step="0.01"></div>
+      <div class="form-group"><label>当前价(元)</label><input type="number" class="input" id="mPrice" value="10.00" step="0.01"></div>
+      <div class="form-group"><label>当前PE</label><input type="text" class="input" id="mPe" value="-"></div>
+      <div class="form-group"><label>已触发批次</label><input type="text" class="input" id="mBatch" value=""></div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-primary" id="btnModalSave">保存</button>
+      <button class="btn btn-outline" id="btnModalCancel">取消</button>
+    </div>
+  </div>
+</div>
+
+<!-- 添加关注弹窗 -->
+<div class="modal-overlay" id="modalTrack">
+  <div class="modal modal-sm">
+    <h3>添加关注</h3>
+    <div class="form-grid">
+      <div class="form-group"><label>股票代码</label><input type="text" class="input" id="tSymbol" placeholder="000001"></div>
+      <div class="form-group"><label>股票名称</label><input type="text" class="input" id="tName"></div>
+      <div class="form-group"><label>备注</label><input type="text" class="input" id="tNotes"></div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-primary" id="btnTrackSave">添加</button>
+      <button class="btn btn-outline" id="btnTrackCancel">取消</button>
+    </div>
+  </div>
+</div>
+
+<script src="/static/app.js"></script>
+</body>
+</html>

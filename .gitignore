@@ -1,0 +1,40 @@
+# Python
+__pycache__/
+*.py[cod]
+*.py.bak*
+*$py.class
+*.so
+
+# 数据文件 (本地自动生成)
+holdings.json
+watchlist.json
+*.csv
+
+# 虚拟环境
+venv/
+.venv/
+env/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# macOS
+.DS_Store
+
+# Windows
+Thumbs.db
+Desktop.ini
+
+# Flask
+instance/
+.webassets-cache
+
+# 临时测试文件
+*_debug*.py
+*_test*.py
+*_explore*.py
+*_validate*.py
+*.bak*
